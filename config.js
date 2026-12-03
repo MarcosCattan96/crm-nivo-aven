@@ -7,6 +7,6 @@ window.NV_CONFIG = {
   // La clave de 6 dígitos es su contraseña (NO se escribe aquí).
   ADMIN_EMAIL: "admin@nivo.mx",
   // Links de Vercel (se llenan al final)
-  COTIZADOR_URL: "https://TU-COTIZADOR.vercel.app",
-  CRM_URL: "https://TU-CRM.vercel.app"
+  COTIZADOR_URL: "https://cotizador-nivo-n8b6.vercel.app",
+  CRM_URL: "https://crm-nivo-aven.vercel.app"
 };
