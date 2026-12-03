@@ -3,61 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cotizador · NIVO Mantenimiento y Proyectos</title>
+<title>CRM Ventas · Nivo y Aven</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#faf8f4;--card:#fff;--ink:#163640;--mute:#5d6d73;--line:#e2e0d8;--acc:#0b3a47;--accs:#dcebef;--red:#b42318;--redbg:#fdecea;--org:#a15c07;--orgbg:#fff4e0}
+body.aven{--acc:#14452f;--accs:#e6efe6}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+.topnav{display:flex;gap:6px;flex-wrap:wrap}.topnav a{text-decoration:none;color:var(--mute);font:600 14px Montserrat,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}.topnav a.on{background:var(--ink);color:#fff;box-shadow:none}
+
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:860px;margin:0 auto;padding:14px max(4vw,14px) 120px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.head img{height:48px;width:auto}
+.wrap{max-width:860px;margin:0 auto;padding:14px max(4vw,14px) 100px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 .link{background:none;border:0;color:var(--mute);font:600 13px Montserrat,sans-serif;cursor:pointer;padding:8px;text-decoration:underline}
-.badge{background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
-h1{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:0 0 6px}
-h2{font-size:18px;margin:0 0 10px}
-.lead{color:var(--mute);margin:0 0 14px}
-.demo{background:var(--orgbg);color:var(--org);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
-.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tab{border:0;border-radius:14px;padding:10px;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1px var(--line);min-height:62px;display:grid;place-items:center;opacity:.5}
+.tab img{height:34px;width:auto;max-width:100%}
+.tab.on{opacity:1;box-shadow:inset 0 0 0 3px var(--acc)}
+.stages{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.st{flex:1 0 auto;border:0;border-radius:10px;padding:8px 12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;font:600 13px Montserrat,sans-serif;min-height:44px}
+.st b{display:block;font-size:20px}.st.on{box-shadow:inset 0 0 0 2px var(--acc);background:var(--accs)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
 .chip{border:0;border-radius:99px;padding:8px 14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 13px Montserrat,sans-serif;cursor:pointer;min-height:40px}
 .chip.on{background:var(--ink);color:#fff}
 input,select,textarea{font:16px Montserrat,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.panel{background:var(--card);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:12px}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-bottom:12px}
-.big{font-size:clamp(34px,7vw,46px);font-weight:700;color:var(--acc);line-height:1.05;white-space:nowrap}
-.sub{color:var(--mute);font-size:14px}
-.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.line b{white-space:nowrap}
-.warn{background:var(--redbg);color:var(--red);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
-.ok{background:#e3f4e8;color:#14532d;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
-details.cat{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
-details.cat summary{cursor:pointer;padding:14px 16px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
-details.cat summary span{color:var(--mute);font-weight:500;font-size:14px}
-.ci{display:grid;grid-template-columns:24px minmax(0,1fr) 74px 104px;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
-.ci small{display:block;color:var(--mute);font-size:12px}
-.ci input[type=number]{padding:8px;text-align:center}
-.ci .pr{text-align:right;font-weight:600;font-size:14px;white-space:nowrap}
-.ci .dif{grid-column:2/-1}.ci .dif select{padding:6px 10px;font-size:14px;width:auto}
-.totbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgb(0 0 0/.08);padding:10px max(4vw,14px);display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:5}
-.totbar .t{font-size:22px;font-weight:700;color:var(--acc);white-space:nowrap}
-.totbar small{display:block;color:var(--mute);font-size:12px}
-.b{border:0;border-radius:10px;padding:10px 16px;font:700 14px Montserrat,sans-serif;cursor:pointer;min-height:44px}
-.b.pri{background:var(--acc);color:#fff}.b.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
-.rate{display:grid;grid-template-columns:minmax(0,1.4fr) 84px 1fr 1fr 92px 34px;gap:8px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
-.rate input,.rate select{padding:7px 8px;font-size:14px}
-.rate .pr{text-align:right;font-weight:600;white-space:nowrap}
-.rate.off{opacity:.45}
+.search{flex:1 1 200px}
+.list{display:grid;gap:8px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;display:grid;gap:4px}
+.item:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.name{font-weight:700}.sub{color:var(--mute);font-size:14px}
+.pill{font:600 12px Montserrat,sans-serif;padding:3px 10px;border-radius:99px;white-space:nowrap;display:inline-block}
+.p-Nuevo{background:#eceff1}.p-Contactado{background:#e0ecff}.p-Cotización{background:#fff3c4}.p-Cerrado{background:#d7f2df}.p-Perdido{background:#fde2e2}
+.i-Frío{background:#dbeafe;color:#1e40af}.i-Tibio{background:#fef3c7;color:#92400e}.i-Caliente{background:#fee2e2;color:#b91c1c}
+.pill.tipo{background:var(--accs);margin-left:4px}
+.pill.sent{background:#0b3a47;color:#fff}.pill.dem{background:var(--orgbg);color:var(--org)}
+.next{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.due{font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;background:var(--accs)}
+.due.late{background:var(--redbg);color:var(--red)}.due.today{background:var(--orgbg);color:var(--org)}
+.wa{color:var(--acc);font-weight:600;text-decoration:none}
+.empty{text-align:center;color:var(--mute);padding:36px 10px;border:2px dashed var(--line);border-radius:14px}
+.fab{position:fixed;right:max(4vw,16px);bottom:20px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:700 15px Montserrat,sans-serif;padding:14px 22px;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0/.2);min-height:52px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 12px}
-.err{color:var(--red);font-size:14px;min-height:1em}
 dialog{border:0;border-radius:18px;padding:0;width:min(600px,94vw);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0/.45)}
 .frm{padding:18px;display:grid;gap:10px}
+label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.b{border:0;border-radius:10px;padding:10px 16px;font:700 14px Montserrat,sans-serif;cursor:pointer;min-height:44px}
+.b.pri{background:var(--acc);color:#fff}.b.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.b.del{background:transparent;color:var(--red);margin-right:auto}
+.hist{display:grid;gap:4px;font-size:14px;max-height:160px;overflow:auto}
+.hist div{background:var(--card);border-radius:8px;padding:6px 10px}.hist time{color:var(--mute);font-size:12px;margin-right:6px}
+.reg{display:flex;gap:6px}.reg input{flex:1}
+.qlist{display:grid;gap:6px}
+.qrow{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+.qrow:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.login{max-width:380px;margin:12vh auto 0;background:var(--card);border-radius:18px;padding:24px;box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:12px}
+.login .logos{display:flex;gap:16px;justify-content:center;align-items:center}.login img{height:36px;width:auto}
+.err{color:var(--red);font-size:14px;min-height:1em}
 /* propuesta */
 .prop{background:#fff;color:#163640;padding:22px;border-radius:12px}
 .plogo{height:52px;width:auto;margin-bottom:6px}
@@ -68,62 +76,79 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 .prop p{font-size:14px;margin:6px 0}
 .pline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #e2e0d8;font-size:14px}.pline b{white-space:nowrap}
 .pbig{font-size:40px;font-weight:700;color:#0b3a47;margin:8px 0;white-space:nowrap}.pbig span{font-size:16px}
-@media(max-width:600px){.two,.hero{grid-template-columns:1fr}.ci{grid-template-columns:22px minmax(0,1fr) 60px}.ci .pr{grid-column:2/-1;text-align:left;font-size:13px;color:var(--mute)}.rate{grid-template-columns:1fr 1fr}.rate>div:first-child{grid-column:1/-1}.head img{height:40px}.pbig{font-size:32px}}
+@media(max-width:600px){.two{grid-template-columns:1fr}.pbig{font-size:32px}}
 @media print{body>*:not(#pdlg){display:none!important}#pdlg{position:static;width:auto;max-width:none;border:0}#pdlg .btns{display:none}.prop{padding:0}dialog::backdrop{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head">
-    <img src="logo-nivo.jpg" alt="NIVO Mantenimiento y Proyectos">
-    
+<section class="login" id="vLogin" hidden>
+  <div class="logos"><img src="logo-nivo.jpg" alt="Nivo"><img src="logo-aven.jpg" alt="Aven"></div>
+  <h1 style="text-align:center">CRM de ventas</h1>
+  <form id="fLogin" style="display:grid;gap:10px">
+    <label>Clave<input name="pin" type="password" autocomplete="current-password" required style="font-size:22px;letter-spacing:.3em;text-align:center"></label>
+    <button class="b pri">Entrar</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<div class="wrap" id="vApp" hidden>
+  <div class="head"><nav class="topnav"><a class="on">CRM de ventas</a><a id="openCot" hidden>Cotizador Nivo</a></nav><button class="link" id="logout">Salir</button></div>
+  <h1 style="margin:0 0 12px">Ventas Nivo y Aven</h1>
+  <div class="tabs">
+    <button class="tab on" data-n="Nivo" aria-label="Nivo"><img src="logo-nivo.jpg" alt="Nivo"></button>
+    <button class="tab" data-n="Aven" aria-label="Aven"><img src="logo-aven.jpg" alt="Aven"></button>
   </div>
-
-  <div id="intro">
-    <h1>Cotiza el mantenimiento de tu edificio</h1>
-    <p class="lead">Un solo responsable para todo el mantenimiento. Marca las instalaciones que tiene tu residencial y obtén un estimado al instante.</p>
+  <div class="stages" id="stages"></div>
+  <div class="bar">
+    <button class="chip on" data-f="todos">Todos</button>
+    <button class="chip" data-f="vencidos">Vencidos</button>
+    <button class="chip" data-f="hoy">Hoy</button>
+    <button class="chip" data-f="semana">Esta semana</button>
+    <input class="search" id="q" type="search" placeholder="Buscar residencial o contacto">
   </div>
-  <div class="demo" id="demoBanner"><b>Cotización demo.</b> Es un estimado, no una cotización oficial. El precio final se confirma después de una inspección del edificio, porque depende del tamaño y la dificultad real de cada instalación.</div>
-  <div class="ok" id="okMsg" hidden></div>
-  <p class="err" id="loadErr"></p>
-
-
-  <div id="ctCotizar">
-    <div class="hero">
-      <div class="panel"><div class="sub">Mensualidad estimada · antes de IVA</div><div class="big" id="cHero">$0</div><div class="sub" id="cHeroSub"></div></div>
-      <div class="panel" id="cBreak"></div>
-    </div>
-
-
-    <div class="panel">
-      <h2>Datos del residencial</h2>
-      <p class="note" style="margin-top:-4px">Para enviarte la cotización necesitamos tu teléfono o tu correo.</p>
-      <div class="two">
-        <label>Nombre del residencial *<input id="cBuilding" placeholder="Ej. Torre Polanco"></label>
-        <label>Número de departamentos<input id="cDeptos" type="number" min="0" inputmode="numeric"></label>
-        <label>Tu nombre<input id="cContact" autocomplete="name"></label>
-        <label><span>Teléfono</span><input id="cTel" inputmode="tel" autocomplete="tel"></label>
-        <label>Correo<input id="cMail" type="email" autocomplete="email"></label>
-        <label>Ubicación<input id="cAddress" placeholder="Colonia, alcaldía o municipio"></label>
-        <label>Visitas de inspección al mes<select id="cVisits"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
-      </div>
-    </div>
-
-
-    <h2 style="margin-top:18px">Instalaciones y áreas comunes</h2>
-    <p class="note">Marca lo que tiene el edificio e indica cuántos hay.</p>
-    <input id="cSearch" type="search" placeholder="Buscar instalación…" style="margin-bottom:10px">
-    <div id="cCats"><p class="note">Cargando catálogo…</p></div>
-    <label style="margin-top:10px">Comentarios<textarea id="cNotes"></textarea></label>
-  </div>
-
+  <p class="note" id="status">Cargando…</p>
+  <div class="list" id="list"></div>
+  <button class="fab" id="add">+ Nuevo prospecto</button>
 </div>
 
-<div class="totbar" id="totbar">
-  <div><small>Mensualidad antes de IVA</small><span class="t" id="cBottom">$0</span></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="b sec" id="cPreview">Ver propuesta</button><button class="b pri" id="cSave">Solicitar cotización formal</button></div>
-</div>
-
+<dialog id="dlg"><form id="frm" class="frm">
+  <h2 id="ttl" style="margin:0">Nuevo prospecto</h2>
+  <div class="two">
+    <label>Residencial<input name="residencial" required></label>
+    <label>Número de departamentos<input name="deptos" type="number" min="0" inputmode="numeric"></label>
+  </div>
+  <div class="two">
+    <label>Contacto<input name="contacto"></label>
+    <label>Teléfono<input name="telefono" inputmode="tel"></label>
+  </div>
+  <label>Correo<input name="correo" type="email"></label>
+  <div class="two">
+    <label>Tipo de contacto<select name="tipo"><option value="">—</option><option>Administrador</option><option>Residente</option><option>Comité</option></select></label>
+    <label>Etapa<select name="etapa"></select></label>
+  </div>
+  <label id="interesBox" hidden>¿Qué tan interesado está?<select name="interes"><option value="">—</option><option>Frío</option><option>Tibio</option><option>Caliente</option></select></label>
+  <div class="two">
+    <label>Siguiente paso<input name="paso" placeholder="Ej. Llamar, mandar cotización"></label>
+    <label>Fecha<input name="fecha" type="date"></label>
+  </div>
+  <label>Notas<textarea name="notas"></textarea></label>
+  <div id="cotBox" hidden>
+    <label>Cotizaciones</label>
+    <div class="qlist" id="qlist"></div>
+    <a class="b sec" id="newCot" style="display:inline-block;text-decoration:none;margin-top:6px">+ Nueva cotización</a>
+  </div>
+  <div id="histBox" hidden>
+    <label>Registrar contacto</label>
+    <div class="reg"><input id="regTxt" placeholder="¿Qué pasó? Ej. No contestó"><button type="button" class="b sec" id="regBtn">Agregar</button></div>
+    <div class="hist" id="hist"></div>
+  </div>
+  <div class="err" id="frmErr"></div>
+  <div class="btns">
+    <button type="button" class="b del" id="del" hidden>Eliminar</button>
+    <button type="button" class="b sec" id="cancel">Cancelar</button>
+    <button class="b pri">Guardar</button>
+  </div>
+</form></dialog>
 
 <dialog id="pdlg"><div class="frm">
   <div class="prop" id="prop"></div>
@@ -135,69 +160,143 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <script src="common.js"></script>
 <script>
 {
-const {esc,money,propuestaHTML}=NV;
+const {esc,money,ymd,fmt,propuestaHTML}=NV;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const hoy=()=>ymd(new Date());
+const finSemana=()=>{const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);return ymd(d)};
+const ETAPAS=["Nuevo","Contactado","Cotización","Cerrado","Perdido"];
+const cerrado=e=>e==="Cerrado"||e==="Perdido";
+const conInteres=e=>e==="Contactado"||e==="Cotización";
 const sb=NV.cliente();
-let CAT=[],CFG={base:500,extra:450,markup:0,minimo:500,iva:16};
+let neg="Nivo",filtro="todos",etapaF=null,items=[],cots=[],editId=null,hist=[],delArm=false;
 
+/* ---------- sesión ---------- */
+async function iniciar(){
+  if(!sb){$("#vLogin").hidden=false;$("#loginErr").textContent="Falta configurar config.js con los datos de Supabase.";return}
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)entrar();else $("#vLogin").hidden=false;
+}
+$("#fLogin").onsubmit=async e=>{
+  e.preventDefault();$("#loginErr").textContent="";
+  const pin=e.target.pin.value.trim();
+  if(!pin)return;
+  const {error}=await sb.auth.signInWithPassword({email:(window.NV_CONFIG||{}).ADMIN_EMAIL,password:pin});
+  if(error){$("#loginErr").textContent="Clave incorrecta.";e.target.pin.value="";return}
+  entrar();
+};
+$("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+let vivo=false;
+async function entrar(){
+  $("#vLogin").hidden=true;$("#vApp").hidden=false;
+  await cargar();
+  if(!vivo){vivo=true;
+    sb.channel("nv-crm")
+      .on("postgres_changes",{event:"*",schema:"public",table:"nv_prospectos"},()=>cargar())
+      .on("postgres_changes",{event:"*",schema:"public",table:"nv_cotizaciones"},()=>cargar())
+      .subscribe();
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)cargar()});
+  }
+}
+let cargando=null;
 async function cargar(){
-  const [p,c]=await Promise.all([sb.from("nv_precios_publicos").select("*").order("orden"),sb.from("nv_config_publica").select("*").single()]);
-  if(p.error||c.error){$("#loadErr").textContent="No se pudo cargar el catálogo. Intenta de nuevo en un momento.";return}
-  CFG=c.data;CAT=p.data.map(r=>({id:r.id,g:r.grupo,name:r.nombre,unit:r.unidad,precio:+r.precio,qty:0}));
-  buildCats();calcUI();
+  if(cargando)return cargando;
+  cargando=(async()=>{
+    const [p,c]=await Promise.all([
+      sb.from("nv_prospectos").select("*").order("creado"),
+      sb.from("nv_cotizaciones").select("id,prospecto_id,negocio,tipo,fecha,residencial,deptos,contacto,direccion,visitas,lineas,lista,descuento,total,iva,notas").order("fecha",{ascending:false})
+    ]);
+    if(p.error||c.error){$("#status").textContent="No se pudo cargar: "+(p.error||c.error).message;return}
+    items=p.data;cots=c.data.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    $("#status").textContent="Al día · "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+    render();if($("#dlg").open)pintarCots();
+  })();
+  try{await cargando}finally{cargando=null}
 }
-function calc(){
-  const visits=+$("#cVisits").value||1;
-  const lineas=CAT.filter(a=>a.qty>0).map(a=>({id:a.id,name:a.name,unit:a.unit,g:a.g,qty:a.qty,rate:a.precio,importe:Math.round(a.qty*a.precio*100)/100}));
-  const areas=lineas.reduce((s,l)=>s+l.importe,0),raw=+CFG.base+areas+(visits-1)*CFG.extra;
-  const lista=Math.max(+CFG.minimo,Math.round(raw*(1+Math.max(-50,+CFG.markup||0)/100)/50)*50);
-  const total=lista,iva=Math.round(total*CFG.iva)/100;
-  return{lineas,lista,total,iva,visits};
-}
-function buildCats(){
-  const groups=[...new Set(CAT.map(a=>a.g))];
-  $("#cCats").innerHTML=groups.map(g=>`<details class="cat"><summary>${esc(g)}<span data-g="${esc(g)}"></span></summary>${CAT.filter(a=>a.g===g).map(a=>`<div class="ci" data-id="${esc(a.id)}" data-name="${esc(a.name.toLowerCase())}"><input type="checkbox" aria-label="${esc(a.name)}"><div>${esc(a.name)}<small>Por ${esc(a.unit)}</small></div><input type="number" min="0" max="999" inputmode="numeric" value="0" aria-label="Cantidad"><div class="pr"></div></div>`).join("")}</details>`).join("");
-}
-function calcUI(){
-  const c=calc(),L=(a,b)=>`<div class="line"><span>${a}</span><b>${b}</b></div>`;
-  $("#cHero").textContent=$("#cBottom").textContent=money(c.total);
-  $("#cHeroSub").textContent=c.lineas.length+" instalaci"+(c.lineas.length===1?"ón":"ones")+" · IVA "+money(c.iva);
-  $("#cBreak").innerHTML=L("Mensualidad",money(c.total))+L("IVA",money(c.iva))+L("Total con IVA",money(c.total+c.iva))+`<p class="note" style="margin:8px 0 0">Incluye inspecciones, diagnósticos, cotizaciones y gestión. Trabajos y materiales se cotizan aparte.</p>`;
-  $$(".ci").forEach(r=>{const a=CAT.find(x=>x.id===r.dataset.id),l=c.lineas.find(x=>x.id===a.id);r.querySelector(".pr").textContent=l?money(l.importe):money(a.precio)+" c/u"});
-  $$("summary span[data-g]").forEach(s=>{const n=c.lineas.filter(l=>l.g===s.dataset.g).length;s.textContent=n?n+" seleccionada"+(n>1?"s":""):""});
-}
-$("#cCats").addEventListener("change",e=>{const r=e.target.closest(".ci");if(!r||e.target.type!=="checkbox")return;const a=CAT.find(x=>x.id===r.dataset.id);a.qty=e.target.checked?Math.max(1,a.qty):0;r.querySelector("input[type=number]").value=a.qty;calcUI()});
-$("#cCats").addEventListener("input",e=>{if(e.target.type!=="number")return;const r=e.target.closest(".ci"),a=CAT.find(x=>x.id===r.dataset.id);a.qty=Math.min(999,Math.max(0,Math.floor(+e.target.value||0)));r.querySelector("input[type=checkbox]").checked=!!a.qty;calcUI()});
-$("#cVisits").addEventListener("input",calcUI);
-$("#cSearch").oninput=e=>{const q=e.target.value.trim().toLowerCase();$$(".ci").forEach(r=>r.style.display=r.dataset.name.includes(q)?"":"none");$$("details.cat").forEach(d=>{const any=[...d.querySelectorAll(".ci")].some(r=>r.style.display!=="none");d.style.display=any?"":"none";if(q&&any)d.open=true})};
 
-function cotActual(){
-  const c=calc();
-  return{negocio:"Nivo",tipo:"demo",fecha:new Date().toISOString(),residencial:$("#cBuilding").value.trim(),deptos:$("#cDeptos").value===""?null:+$("#cDeptos").value,contacto:$("#cContact").value.trim(),telefono:$("#cTel").value.trim(),correo:$("#cMail").value.trim(),direccion:$("#cAddress").value.trim(),visitas:c.visits,lineas:c.lineas,lista:c.lista,descuento:0,total:c.total,iva:c.iva,notas:$("#cNotes").value.trim()};
+/* ---------- lista ---------- */
+$("#frm").etapa.innerHTML=ETAPAS.map(e=>`<option>${e}</option>`).join("");
+try{const t=localStorage.getItem("crmNA_tab");if(t==="Aven"||t==="Nivo")neg=t}catch(e){}
+function ultimaCot(pid){return cots.find(c=>c.prospecto_id===pid)}
+function render(){
+  document.body.classList.toggle("aven",neg==="Aven");
+  $$(".tab").forEach(b=>b.classList.toggle("on",b.dataset.n===neg));
+  $$(".chip[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===filtro));
+  const mine=items.filter(i=>i.negocio===neg);
+  $("#stages").innerHTML=ETAPAS.map(e=>`<button class="st${etapaF===e?" on":""}" data-e="${e}"><b>${mine.filter(i=>i.etapa===e).length}</b>${e}</button>`).join("");
+  const q=$("#q").value.trim().toLowerCase(),h=hoy(),fs=finSemana();
+  const v=mine.filter(i=>{
+    if(etapaF&&i.etapa!==etapaF)return false;
+    if(q&&!((i.contacto||"")+" "+(i.residencial||"")).toLowerCase().includes(q))return false;
+    if(filtro!=="todos"){if(cerrado(i.etapa)||!i.fecha)return false;
+      if(filtro==="vencidos"&&!(i.fecha<h))return false;
+      if(filtro==="hoy"&&i.fecha!==h)return false;
+      if(filtro==="semana"&&!(i.fecha>=h&&i.fecha<=fs))return false;}
+    return true});
+  v.sort((a,b)=>(cerrado(a.etapa)-cerrado(b.etapa))||((a.fecha||"9999")<(b.fecha||"9999")?-1:(a.fecha||"9999")>(b.fecha||"9999")?1:0));
+  if(!v.length){$("#list").innerHTML=`<div class="empty">${mine.length?"Nada con este filtro.":"Aún no hay prospectos de "+neg+".<br>Toca “+ Nuevo prospecto” para agregar el primero."}</div>`;return}
+  $("#list").innerHTML=v.map(i=>{
+    const tel=(i.telefono||"").replace(/\D/g,""),wa=tel.length===10?"52"+tel:tel;
+    const uc=ultimaCot(i.id);
+    let cls="",lbl=fmt(i.fecha);
+    if(i.fecha&&!cerrado(i.etapa)){if(i.fecha<h){cls="late";lbl="Vencido · "+lbl}else if(i.fecha===h){cls="today";lbl="Hoy"}}
+    return `<div class="item" data-id="${esc(i.id)}">
+      <div class="top"><div><div class="name">${esc(i.residencial)}${i.deptos?` <span class="sub">· ${esc(i.deptos)} deptos</span>`:""}</div><div class="sub">${esc(i.contacto)}${i.tipo?` <span class="pill tipo">${esc(i.tipo)}</span>`:""}</div></div>
+      <div style="display:grid;gap:4px;justify-items:end"><span class="pill p-${esc(i.etapa)}">${esc(i.etapa)}</span>${i.interes&&conInteres(i.etapa)?`<span class="pill i-${esc(i.interes)}">${esc(i.interes)}</span>`:""}</div></div>
+      ${uc?`<div><span class="pill ${uc.tipo==="demo"?"dem":"sent"}">${uc.tipo==="demo"?"Pidió cotización demo":"Cotización enviada"} · ${esc(fmt(uc.fecha))} · ${esc(money(uc.total))}/mes</span></div>`:""}
+      ${(i.paso||i.fecha)?`<div class="next">${i.fecha?`<span class="due ${cls}">${esc(lbl)}</span>`:""}<span>${esc(i.paso)}</span></div>`:""}
+      ${tel||i.correo?`<div class="sub">${tel?`${esc(i.telefono)} · <a class="wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:""}${tel&&i.correo?" · ":""}${i.correo?esc(i.correo):""}</div>`:""}
+    </div>`}).join("");
 }
-function verPropuesta(q){$("#prop").innerHTML=propuestaHTML(q,"logo-nivo.jpg");$("#pdlg").showModal()}
+
+/* ---------- ficha ---------- */
+function abrir(id){
+  const f=$("#frm"),i=items.find(x=>x.id===id);editId=id||null;delArm=false;$("#frmErr").textContent="";
+  $("#ttl").textContent=i?"Editar prospecto · "+i.negocio:"Nuevo prospecto · "+neg;
+  for(const k of["contacto","residencial","deptos","telefono","correo","paso","fecha","notas"])f[k].value=i?.[k]??"";
+  f.etapa.value=i?.etapa||"Nuevo";f.tipo.value=i?.tipo||"";f.interes.value=i?.interes||"";verInteres();
+  hist=i?.historial?[...i.historial]:[];
+  $("#histBox").hidden=!i;$("#cotBox").hidden=!i;$("#del").hidden=!i;$("#del").textContent="Eliminar";$("#regTxt").value="";
+  pintarHist();pintarCots();$("#dlg").showModal();
+}
+function verInteres(){$("#interesBox").hidden=!conInteres($("#frm").etapa.value)}
+function pintarHist(){$("#hist").innerHTML=hist.slice().reverse().map(h=>`<div><time>${esc(fmt(h.f))}</time>${esc(h.t)}</div>`).join("")}
+function pintarCots(){
+  const p=items.find(x=>x.id===editId),mine=cots.filter(c=>c.prospecto_id===editId);
+  $("#qlist").innerHTML=mine.length?mine.map(c=>`<div class="qrow" data-q="${esc(c.id)}"><span>${esc(fmt(c.fecha))} · ${c.tipo==="demo"?"Demo del cliente":"Cotización"}</span><b>${esc(money(c.total))}/mes</b></div>`).join(""):`<div class="sub">Sin cotizaciones todavía.</div>`;
+  const url=(window.NV_CONFIG||{}).COTIZADOR_URL||"";
+  $("#newCot").hidden=!p||p.negocio!=="Nivo"||!url;
+  if(p&&url)$("#newCot").href=url.replace(/\/$/,"")+"/admin?p="+encodeURIComponent(p.id);
+}
+$("#frm").onsubmit=async e=>{
+  e.preventDefault();const f=$("#frm"),prev=items.find(x=>x.id===editId);
+  const d={negocio:prev?.negocio||neg,contacto:f.contacto.value.trim(),residencial:f.residencial.value.trim(),deptos:f.deptos.value===""?null:Number(f.deptos.value),telefono:f.telefono.value.trim(),correo:f.correo.value.trim(),tipo:f.tipo.value,interes:conInteres(f.etapa.value)?f.interes.value:(prev?.interes||""),etapa:f.etapa.value,paso:f.paso.value.trim(),fecha:f.fecha.value||null,notas:f.notas.value.trim(),historial:hist,actualizado:new Date().toISOString()};
+  if(!d.residencial)return;
+  const r=editId?await sb.from("nv_prospectos").update(d).eq("id",editId):await sb.from("nv_prospectos").insert(d);
+  if(r.error){$("#frmErr").textContent="No se pudo guardar: "+r.error.message;return}
+  $("#dlg").close();cargar();
+};
+$("#del").onclick=async()=>{
+  if(!delArm){delArm=true;$("#del").textContent="¿Seguro? Toca otra vez";return}
+  const r=await sb.from("nv_prospectos").delete().eq("id",editId);
+  if(r.error){$("#frmErr").textContent="No se pudo eliminar.";return}
+  $("#dlg").close();cargar();
+};
+$$(".tab").forEach(b=>b.onclick=()=>{neg=b.dataset.n;etapaF=null;try{localStorage.setItem("crmNA_tab",neg)}catch(e){}render()});
+$$(".chip[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
+$("#stages").onclick=e=>{const b=e.target.closest(".st");if(!b)return;etapaF=etapaF===b.dataset.e?null:b.dataset.e;render()};
+$("#list").onclick=e=>{const it=e.target.closest(".item");if(!it||e.target.closest("a"))return;abrir(it.dataset.id)};
+$("#q").oninput=render;
+$("#add").onclick=()=>abrir(null);
+$("#cancel").onclick=()=>$("#dlg").close();
+$("#frm").etapa.onchange=verInteres;
+$("#regBtn").onclick=()=>{const t=$("#regTxt").value.trim();if(!t)return;hist.push({f:hoy(),t});$("#regTxt").value="";pintarHist()};
+$("#regTxt").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#regBtn").click()}};
+$("#qlist").onclick=e=>{const r=e.target.closest(".qrow");if(!r)return;const c=cots.find(x=>x.id===r.dataset.q);if(!c)return;$("#prop").innerHTML=propuestaHTML(c,"logo-nivo.jpg");$("#dlg").close();$("#pdlg").showModal()};
 $("#pClose").onclick=()=>$("#pdlg").close();
 $("#pPrint").onclick=()=>window.print();
-$("#cPreview").onclick=()=>verPropuesta(cotActual());
-function aviso(t,ok){const n=$("#okMsg");n.hidden=false;n.textContent=t;n.className=ok?"ok":"warn";scrollTo({top:0,behavior:"smooth"})}
-let enviado=false;
-$("#cSave").onclick=async()=>{
-  const q=cotActual();
-  if(!q.residencial){$("#cBuilding").focus();aviso("Escribe el nombre del residencial.");return}
-  if(!q.telefono&&!q.correo){$("#cTel").focus();aviso("Déjanos tu teléfono o tu correo para enviarte la cotización.");return}
-  if(q.telefono&&q.telefono.replace(/\D/g,"").length<10){$("#cTel").focus();aviso("Revisa tu teléfono: debe tener 10 dígitos.");return}
-  if(q.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q.correo)){$("#cMail").focus();aviso("Revisa tu correo, parece que está incompleto.");return}
-  if(!q.lineas.length){aviso("Selecciona al menos una instalación.");return}
-  if(enviado){aviso("Ya recibimos tu solicitud. Te contactaremos pronto.",true);return}
-  $("#cSave").disabled=true;
-  const r=await sb.from("nv_cotizaciones").insert(q);
-  $("#cSave").disabled=false;
-  if(r.error){aviso("No se pudo enviar. Intenta de nuevo en un momento.");return}
-  enviado=true;
-  aviso("¡Listo! Recibimos tu solicitud. Te contactaremos para agendar la inspección y confirmar el precio.",true);
-  verPropuesta(q);
-};
-if(!sb)$("#loadErr").textContent="Falta configurar config.js con los datos de Supabase.";else cargar();
+
+{const u=(window.NV_CONFIG||{}).COTIZADOR_URL;if(u&&!u.includes("TU-")){$("#openCot").href=u.replace(/\/$/,"")+"/admin";$("#openCot").hidden=false}}
+iniciar();
 }
 </script>
 </body>
