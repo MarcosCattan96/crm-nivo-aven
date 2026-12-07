@@ -66,6 +66,19 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
 .login{max-width:380px;margin:12vh auto 0;background:var(--card);border-radius:18px;padding:24px;box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:12px}
 .login .logos{display:flex;gap:16px;justify-content:center;align-items:center}.login img{height:36px;width:auto}
 .err{color:var(--red);font-size:14px;min-height:1em}
+.pvg{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.pvg>summary{cursor:pointer;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.pvg>summary span{color:var(--mute);font-weight:500;font-size:14px}
+.pvs{border-top:1px solid var(--line);padding:10px 16px}
+.pvs-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.pvs-h small{color:var(--mute);font-weight:500}
+.pvs-add{border:0;background:none;color:var(--acc);font:600 13px Montserrat,sans-serif;cursor:pointer;padding:6px 0;white-space:nowrap}
+.pvc{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;display:grid;gap:3px;font-size:14px}
+.pvc:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.pvc .top b{font-size:15px}
+.stars{color:#d49b00;letter-spacing:1px;white-space:nowrap}.stars i{color:#d5d2c8;font-style:normal}
+.pill.com{background:#e3f4e8;color:#14532d}.pill.nocom{background:#eceff1;color:#5d6d73}
+.pvempty{color:var(--mute);font-size:13px;margin-top:4px}
 /* propuesta */
 .prop{background:#fff;color:#163640;padding:22px;border-radius:12px}
 .plogo{height:52px;width:auto;margin-bottom:6px}
@@ -92,7 +105,8 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
 </section>
 
 <div class="wrap" id="vApp" hidden>
-  <div class="head"><nav class="topnav"><a href="https://pendientesnivo.vercel.app">Pendientes</a><a class="on">CRM de ventas</a><a id="openCot" hidden>Cotizador Nivo</a></nav><button class="link" id="logout">Salir</button></div>
+  <div class="head"><nav class="topnav"><a href="https://pendientesnivo.vercel.app">Pendientes</a><a href="#crm" id="navCrm" class="on">CRM de ventas</a><a href="#proveedores" id="navProv">Proveedores</a><a id="openCot" hidden>Cotizador Nivo</a></nav><button class="link" id="logout">Salir</button></div>
+  <section id="vCrm">
   <h1 style="margin:0 0 12px">Ventas Nivo y Aven</h1>
   <div class="tabs">
     <button class="tab on" data-n="Nivo" aria-label="Nivo"><img src="logo-nivo.jpg" alt="Nivo"></button>
@@ -109,7 +123,54 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
   <p class="note" id="status">Cargando…</p>
   <div class="list" id="list"></div>
   <button class="fab" id="add">+ Nuevo prospecto</button>
+  </section>
+
+  <section id="vProv" hidden>
+    <h1 style="margin:0 0 4px">Proveedores</h1>
+    <p class="note" id="pvResumen" style="margin:0 0 12px"></p>
+    <div class="bar">
+      <button class="chip" id="pvCom">Solo con comisión</button>
+      <button class="chip" id="pvVacios">Ver servicios sin proveedor</button>
+      <select id="pvGrupo" style="width:auto;min-height:40px;padding:6px 10px"><option value="">Todas las categorías</option></select>
+      <input class="search" id="pvQ" type="search" placeholder="Buscar servicio o proveedor">
+    </div>
+    <p class="note" id="pvStatus"></p>
+    <div id="pvList"></div>
+    <button class="fab" id="pvAdd">+ Agregar proveedor</button>
+  </section>
 </div>
+
+<dialog id="pdlgProv"><form id="pvFrm" class="frm">
+  <h2 id="pvTtl" style="margin:0">Nuevo proveedor</h2>
+  <label>Servicio<input name="servicio" list="pvServicios" required placeholder="Ej. Elevadores, Impermeabilización…"><datalist id="pvServicios"></datalist></label>
+  <div class="two">
+    <label>Nombre del proveedor<input name="nombre" required></label>
+    <label>Contacto<input name="contacto"></label>
+  </div>
+  <div class="two">
+    <label>Teléfono<input name="telefono" inputmode="tel"></label>
+    <label>Correo<input name="correo" type="email"></label>
+  </div>
+  <div class="two">
+    <label>Precio (MXN)<input name="precio" type="number" min="0" step="0.01"></label>
+    <label>Precio por…<input name="precio_nota" placeholder="Ej. por visita, por elevador al mes"></label>
+  </div>
+  <div class="two">
+    <label>Calidad del servicio<select name="calidad"></select></label>
+    <label>Rapidez de respuesta<select name="respuesta"></select></label>
+  </div>
+  <div class="two">
+    <label>¿Nos da comisión?<select name="comision"><option value="no">No</option><option value="si">Sí</option></select></label>
+    <label id="pvComBox" hidden>¿Cuánto?<input name="comision_nota" placeholder="Ej. 10%, $500 por trabajo"></label>
+  </div>
+  <label>Notas<textarea name="notas"></textarea></label>
+  <div class="err" id="pvErr"></div>
+  <div class="btns">
+    <button type="button" class="b del" id="pvDel" hidden>Eliminar</button>
+    <button type="button" class="b sec" id="pvCancel">Cancelar</button>
+    <button class="b pri">Guardar</button>
+  </div>
+</form></dialog>
 
 <dialog id="dlg"><form id="frm" class="frm">
   <h2 id="ttl" style="margin:0">Nuevo prospecto</h2>
@@ -188,11 +249,12 @@ $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 let vivo=false;
 async function entrar(){
   $("#vLogin").hidden=true;$("#vApp").hidden=false;
-  await cargar();
+  await cargar();vista();
   if(!vivo){vivo=true;
     sb.channel("nv-crm")
       .on("postgres_changes",{event:"*",schema:"public",table:"nv_prospectos"},()=>cargar())
       .on("postgres_changes",{event:"*",schema:"public",table:"nv_cotizaciones"},()=>cargar())
+      .on("postgres_changes",{event:"*",schema:"public",table:"nv_proveedores"},()=>{if(location.hash==="#proveedores")cargarProv()})
       .subscribe();
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)cargar()});
   }
@@ -218,7 +280,7 @@ $("#frm").etapa.innerHTML=ETAPAS.map(e=>`<option>${e}</option>`).join("");
 try{const t=localStorage.getItem("crmNA_tab");if(t==="Aven"||t==="Nivo")neg=t}catch(e){}
 function ultimaCot(pid){return cots.find(c=>c.prospecto_id===pid)}
 function render(){
-  document.body.classList.toggle("aven",neg==="Aven");
+  document.body.classList.toggle("aven",neg==="Aven"&&location.hash!=="#proveedores");
   $$(".tab").forEach(b=>b.classList.toggle("on",b.dataset.n===neg));
   $$(".chip[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===filtro));
   const mine=items.filter(i=>i.negocio===neg);
@@ -286,6 +348,104 @@ $$(".chip[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
 $("#stages").onclick=e=>{const b=e.target.closest(".st");if(!b)return;etapaF=etapaF===b.dataset.e?null:b.dataset.e;render()};
 $("#list").onclick=e=>{const it=e.target.closest(".item");if(!it||e.target.closest("a"))return;abrir(it.dataset.id)};
 $("#q").oninput=render;
+
+/* ================= PROVEEDORES ================= */
+let provs=[],servCat=[],pvEdit=null,pvDelArm=false,pvSoloCom=false,pvVacios=false;
+const STARS=["—","1 · Mala","2 · Regular","3 · Buena","4 · Muy buena","5 · Excelente"];
+$("#pvFrm").calidad.innerHTML=$("#pvFrm").respuesta.innerHTML=STARS.map((t,i)=>`<option value="${i||""}">${t}</option>`).join("");
+const estrellas=n=>n?`<span class="stars">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`:`<span class="sub">sin calificar</span>`;
+function vista(){
+  const pv=location.hash==="#proveedores";
+  $("#vCrm").hidden=pv;$("#vProv").hidden=!pv;
+  $("#navCrm").classList.toggle("on",!pv);$("#navProv").classList.toggle("on",pv);
+  document.body.classList.toggle("aven",!pv&&neg==="Aven");
+  if(pv)cargarProv();
+}
+addEventListener("hashchange",vista);
+let pvCargando=null;
+async function cargarProv(){
+  if(pvCargando)return pvCargando;
+  pvCargando=(async()=>{
+    const [p,t]=await Promise.all([
+      sb.from("nv_proveedores").select("*").order("nombre"),
+      servCat.length?{data:null}:sb.from("nv_tarifas").select("nombre,grupo,orden,activo").order("orden")
+    ]);
+    if(p.error){$("#pvStatus").textContent="No se pudieron cargar los proveedores: "+p.error.message;return}
+    if(t.data)servCat=t.data.map(r=>({servicio:r.nombre,grupo:r.grupo}));
+    provs=p.data;$("#pvStatus").textContent="";
+    renderProv();
+  })();
+  try{await pvCargando}finally{pvCargando=null}
+}
+function todosServicios(){
+  const m=new Map(servCat.map(s=>[s.servicio.toLowerCase(),{...s}]));
+  provs.forEach(p=>{const k=p.servicio.toLowerCase();if(!m.has(k))m.set(k,{servicio:p.servicio,grupo:p.grupo||"Otros"})});
+  return [...m.values()];
+}
+function renderProv(){
+  const servs=todosServicios(),grupos=[...new Set(servs.map(s=>s.grupo))];
+  const gSel=$("#pvGrupo"),gVal=gSel.value;
+  gSel.innerHTML=`<option value="">Todas las categorías</option>`+grupos.map(g=>`<option${g===gVal?" selected":""}>${esc(g)}</option>`).join("");
+  $("#pvServicios").innerHTML=servs.map(s=>`<option value="${esc(s.servicio)}">`).join("");
+  $("#pvCom").classList.toggle("on",pvSoloCom);$("#pvVacios").classList.toggle("on",pvVacios);
+  const conProv=new Set(provs.map(p=>p.servicio.toLowerCase()));
+  $("#pvResumen").textContent=`${provs.length} proveedor${provs.length===1?"":"es"} · ${servs.filter(s=>conProv.has(s.servicio.toLowerCase())).length} de ${servs.length} servicios cubiertos`;
+  const q=$("#pvQ").value.trim().toLowerCase();
+  const html=grupos.filter(g=>!gVal||g===gVal).map(g=>{
+    const filas=servs.filter(s=>s.grupo===g).map(s=>{
+      let ps=provs.filter(p=>p.servicio.toLowerCase()===s.servicio.toLowerCase());
+      if(pvSoloCom)ps=ps.filter(p=>p.comision);
+      const matchS=!q||s.servicio.toLowerCase().includes(q);
+      if(q&&!matchS)ps=ps.filter(p=>(p.nombre+" "+p.contacto+" "+p.notas).toLowerCase().includes(q));
+      if(!ps.length&&(!pvVacios||pvSoloCom||(q&&!matchS)))return"";
+      ps.sort((a,b)=>((b.calidad||0)+(b.respuesta||0))-((a.calidad||0)+(a.respuesta||0)));
+      return `<div class="pvs"><div class="pvs-h"><span>${esc(s.servicio)} <small>· ${ps.length||"sin"} proveedor${ps.length===1?"":"es"}</small></span><button class="pvs-add" data-s="${esc(s.servicio)}">+ Agregar</button></div>
+        ${ps.map(p=>{const tel=(p.telefono||"").replace(/\D/g,""),wa=tel.length===10?"52"+tel:tel;return `<div class="pvc" data-id="${esc(p.id)}">
+          <div class="top"><b>${esc(p.nombre)}</b><span class="pill ${p.comision?"com":"nocom"}">${p.comision?"Comisión"+(p.comision_nota?" · "+esc(p.comision_nota):""):"Sin comisión"}</span></div>
+          ${p.precio!=null||p.precio_nota?`<div>${p.precio!=null?`<b>${esc(money(p.precio))}</b> `:""}${esc(p.precio_nota)}</div>`:""}
+          <div>Calidad ${estrellas(p.calidad)} &nbsp; Respuesta ${estrellas(p.respuesta)}</div>
+          ${p.contacto||tel||p.correo?`<div class="sub">${[esc(p.contacto),tel?`${esc(p.telefono)} · <a class="wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:"",esc(p.correo)].filter(Boolean).join(" · ")}</div>`:""}
+          ${p.notas?`<div class="sub">${esc(p.notas)}</div>`:""}
+        </div>`}).join("")||`<div class="pvempty">Sin proveedor todavía.</div>`}</div>`}).join("");
+    if(!filas)return"";
+    const n=provs.filter(p=>(p.grupo||"Otros")===g||servs.some(s=>s.grupo===g&&s.servicio.toLowerCase()===p.servicio.toLowerCase())).length;
+    return `<details class="pvg"${q||gVal||pvSoloCom?" open":""}><summary>${esc(g)}<span>${n} proveedor${n===1?"":"es"}</span></summary>${filas}</details>`;
+  }).join("");
+  $("#pvList").innerHTML=html||`<div class="empty">${provs.length?"Nada con este filtro.":"Aún no hay proveedores.<br>Toca “Ver servicios sin proveedor” para ver todos los servicios, o “+ Agregar proveedor”."}</div>`;
+}
+function abrirProv(id,servicio){
+  const f=$("#pvFrm"),p=provs.find(x=>x.id===id);pvEdit=id||null;pvDelArm=false;$("#pvErr").textContent="";
+  $("#pvTtl").textContent=p?"Editar proveedor":"Nuevo proveedor";
+  for(const k of["servicio","nombre","contacto","telefono","correo","precio","precio_nota","comision_nota","notas"])f[k].value=p?.[k]??"";
+  if(!p&&servicio)f.servicio.value=servicio;
+  f.calidad.value=p?.calidad||"";f.respuesta.value=p?.respuesta||"";f.comision.value=p?.comision?"si":"no";
+  $("#pvComBox").hidden=f.comision.value!=="si";$("#pvDel").hidden=!p;$("#pvDel").textContent="Eliminar";
+  $("#pdlgProv").showModal();
+}
+$("#pvFrm").comision.onchange=e=>{$("#pvComBox").hidden=e.target.value!=="si"};
+$("#pvFrm").onsubmit=async e=>{
+  e.preventDefault();const f=$("#pvFrm");
+  const servicio=f.servicio.value.trim(),cat=todosServicios().find(s=>s.servicio.toLowerCase()===servicio.toLowerCase());
+  const d={servicio:cat?cat.servicio:servicio,grupo:cat?cat.grupo:"Otros",nombre:f.nombre.value.trim(),contacto:f.contacto.value.trim(),telefono:f.telefono.value.trim(),correo:f.correo.value.trim(),
+    precio:f.precio.value===""?null:+f.precio.value,precio_nota:f.precio_nota.value.trim(),calidad:+f.calidad.value||null,respuesta:+f.respuesta.value||null,
+    comision:f.comision.value==="si",comision_nota:f.comision.value==="si"?f.comision_nota.value.trim():"",notas:f.notas.value.trim(),actualizado:new Date().toISOString()};
+  if(!d.servicio||!d.nombre)return;
+  const r=pvEdit?await sb.from("nv_proveedores").update(d).eq("id",pvEdit):await sb.from("nv_proveedores").insert(d);
+  if(r.error){$("#pvErr").textContent="No se pudo guardar: "+r.error.message;return}
+  $("#pdlgProv").close();cargarProv();
+};
+$("#pvDel").onclick=async()=>{
+  if(!pvDelArm){pvDelArm=true;$("#pvDel").textContent="¿Seguro? Toca otra vez";return}
+  const r=await sb.from("nv_proveedores").delete().eq("id",pvEdit);
+  if(r.error){$("#pvErr").textContent="No se pudo eliminar.";return}
+  $("#pdlgProv").close();cargarProv();
+};
+$("#pvCancel").onclick=()=>$("#pdlgProv").close();
+$("#pvAdd").onclick=()=>abrirProv(null);
+$("#pvList").onclick=e=>{const b=e.target.closest(".pvs-add");if(b){abrirProv(null,b.dataset.s);return}const c=e.target.closest(".pvc");if(c&&!e.target.closest("a"))abrirProv(c.dataset.id)};
+$("#pvQ").oninput=renderProv;$("#pvGrupo").onchange=renderProv;
+$("#pvCom").onclick=()=>{pvSoloCom=!pvSoloCom;renderProv()};
+$("#pvVacios").onclick=()=>{pvVacios=!pvVacios;renderProv()};
 $("#add").onclick=()=>abrir(null);
 $("#cancel").onclick=()=>$("#dlg").close();
 $("#frm").etapa.onchange=verInteres;
