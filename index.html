@@ -18,7 +18,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,sys
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 .link{background:none;border:0;color:var(--mute);font:600 13px Montserrat,sans-serif;cursor:pointer;padding:8px;text-decoration:underline}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.tab.tx{font:700 16px Montserrat,sans-serif;color:var(--acc)}
+.neg{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.neg span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff}.neg .n{background:#0b3a47}.neg .a{background:#14452f}
+.negsel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.negsel label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font-weight:600}.negsel input{accent-color:var(--acc);width:18px!important;height:18px;margin:0;padding:0;box-shadow:none;border:0;min-height:0}.negsel label{flex-direction:row}.negsel label:has(input:checked){box-shadow:inset 0 0 0 2px var(--acc);background:var(--accs)}
 .tab{border:0;border-radius:14px;padding:10px;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1px var(--line);min-height:62px;display:grid;place-items:center;opacity:.5}
 .tab img{height:34px;width:auto;max-width:100%}
 .tab.on{opacity:1;box-shadow:inset 0 0 0 3px var(--acc)}
@@ -95,8 +98,9 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
   <div class="head"><nav class="topnav"><a href="https://pendientesnivo.vercel.app">Pendientes</a><a class="on">CRM de ventas</a><a id="openCot" hidden>Cotizador Nivo</a><a href="https://cotizador-nivo-n8b6.vercel.app/proveedores">Proveedores</a></nav><button class="link" id="logout">Salir</button></div>
   <h1 style="margin:0 0 12px">Ventas Nivo y Aven</h1>
   <div class="tabs">
-    <button class="tab on" data-n="Nivo" aria-label="Nivo"><img src="logo-nivo.jpg" alt="Nivo"></button>
-    <button class="tab" data-n="Aven" aria-label="Aven"><img src="logo-aven.jpg" alt="Aven"></button>
+    <button class="tab tx on" data-n="Todos">Todos</button>
+    <button class="tab" data-n="Nivo" aria-label="Solo Nivo"><img src="logo-nivo.jpg" alt="Nivo"></button>
+    <button class="tab" data-n="Aven" aria-label="Solo Aven"><img src="logo-aven.jpg" alt="Aven"></button>
   </div>
   <div class="stages" id="stages"></div>
   <div class="bar">
@@ -113,6 +117,8 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
 
 <dialog id="dlg"><form id="frm" class="frm">
   <h2 id="ttl" style="margin:0">Nuevo prospecto</h2>
+  <div><label style="margin-bottom:6px">¿Es cliente de?</label>
+  <div class="negsel"><label><input type="radio" name="negocio" value="Nivo" required> Nivo</label><label><input type="radio" name="negocio" value="Aven"> Aven</label><label><input type="radio" name="negocio" value="Ambos"> Ambos</label></div></div>
   <div class="two">
     <label>Residencial<input name="residencial" required></label>
     <label>Número de departamentos<input name="deptos" type="number" min="0" inputmode="numeric"></label>
@@ -168,7 +174,7 @@ const ETAPAS=["Nuevo","Contactado","Cotización","Cerrado","Perdido"];
 const cerrado=e=>e==="Cerrado"||e==="Perdido";
 const conInteres=e=>e==="Contactado"||e==="Cotización";
 const sb=NV.cliente();
-let neg="Nivo",filtro="todos",etapaF=null,items=[],cots=[],editId=null,hist=[],delArm=false;
+let neg="Todos",filtro="todos",etapaF=null,items=[],cots=[],editId=null,hist=[],delArm=false;
 
 /* ---------- sesión ---------- */
 async function iniciar(){
@@ -215,13 +221,13 @@ async function cargar(){
 
 /* ---------- lista ---------- */
 $("#frm").etapa.innerHTML=ETAPAS.map(e=>`<option>${e}</option>`).join("");
-try{const t=localStorage.getItem("crmNA_tab");if(t==="Aven"||t==="Nivo")neg=t}catch(e){}
+try{const t=localStorage.getItem("crmNA_tab");if(t==="Aven"||t==="Nivo"||t==="Todos")neg=t}catch(e){}
 function ultimaCot(pid){return cots.find(c=>c.prospecto_id===pid)}
 function render(){
   document.body.classList.toggle("aven",neg==="Aven");
   $$(".tab").forEach(b=>b.classList.toggle("on",b.dataset.n===neg));
   $$(".chip[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===filtro));
-  const mine=items.filter(i=>i.negocio===neg);
+  const mine=items.filter(i=>neg==="Todos"||i.negocio===neg||i.negocio==="Ambos");
   $("#stages").innerHTML=ETAPAS.map(e=>`<button class="st${etapaF===e?" on":""}" data-e="${e}"><b>${mine.filter(i=>i.etapa===e).length}</b>${e}</button>`).join("");
   const q=$("#q").value.trim().toLowerCase(),h=hoy(),fs=finSemana();
   const v=mine.filter(i=>{
@@ -233,14 +239,14 @@ function render(){
       if(filtro==="semana"&&!(i.fecha>=h&&i.fecha<=fs))return false;}
     return true});
   v.sort((a,b)=>(cerrado(a.etapa)-cerrado(b.etapa))||((a.fecha||"9999")<(b.fecha||"9999")?-1:(a.fecha||"9999")>(b.fecha||"9999")?1:0));
-  if(!v.length){$("#list").innerHTML=`<div class="empty">${mine.length?"Nada con este filtro.":"Aún no hay prospectos de "+neg+".<br>Toca “+ Nuevo prospecto” para agregar el primero."}</div>`;return}
+  if(!v.length){$("#list").innerHTML=`<div class="empty">${mine.length?"Nada con este filtro.":"Aún no hay prospectos"+(neg==="Todos"?"":" de "+neg)+".<br>Toca “+ Nuevo prospecto” para agregar el primero."}</div>`;return}
   $("#list").innerHTML=v.map(i=>{
     const tel=(i.telefono||"").replace(/\D/g,""),wa=tel.length===10?"52"+tel:tel;
     const uc=ultimaCot(i.id);
     let cls="",lbl=fmt(i.fecha);
     if(i.fecha&&!cerrado(i.etapa)){if(i.fecha<h){cls="late";lbl="Vencido · "+lbl}else if(i.fecha===h){cls="today";lbl="Hoy"}}
     return `<div class="item" data-id="${esc(i.id)}">
-      <div class="top"><div><div class="name">${esc(i.residencial)}${i.deptos?` <span class="sub">· ${esc(i.deptos)} deptos</span>`:""}</div><div class="sub">${esc(i.contacto)}${i.tipo?` <span class="pill tipo">${esc(i.tipo)}</span>`:""}</div></div>
+      <div class="top"><div><div class="name">${esc(i.residencial)}${i.deptos?` <span class="sub">· ${esc(i.deptos)} deptos</span>`:""}<span class="neg">${i.negocio!=="Aven"?'<span class="n">Nivo</span>':""}${i.negocio!=="Nivo"?'<span class="a">Aven</span>':""}</span></div><div class="sub">${esc(i.contacto)}${i.tipo?` <span class="pill tipo">${esc(i.tipo)}</span>`:""}</div></div>
       <div style="display:grid;gap:4px;justify-items:end"><span class="pill p-${esc(i.etapa)}">${esc(i.etapa)}</span>${i.interes&&conInteres(i.etapa)?`<span class="pill i-${esc(i.interes)}">${esc(i.interes)}</span>`:""}</div></div>
       ${uc?`<div><span class="pill ${uc.tipo==="demo"?"dem":"sent"}">${uc.tipo==="demo"?"Pidió cotización demo":"Cotización enviada"} · ${esc(fmt(uc.fecha))} · ${esc(money(uc.total))}/mes</span></div>`:""}
       ${(i.paso||i.fecha)?`<div class="next">${i.fecha?`<span class="due ${cls}">${esc(lbl)}</span>`:""}<span>${esc(i.paso)}</span></div>`:""}
@@ -251,7 +257,8 @@ function render(){
 /* ---------- ficha ---------- */
 function abrir(id){
   const f=$("#frm"),i=items.find(x=>x.id===id);editId=id||null;delArm=false;$("#frmErr").textContent="";
-  $("#ttl").textContent=i?"Editar prospecto · "+i.negocio:"Nuevo prospecto · "+neg;
+  $("#ttl").textContent=i?"Editar prospecto":"Nuevo prospecto";
+  const ng=i?.negocio||(neg==="Todos"?"":neg);f.querySelectorAll("[name=negocio]").forEach(r=>r.checked=r.value===ng);
   for(const k of["contacto","residencial","deptos","telefono","correo","paso","fecha","notas"])f[k].value=i?.[k]??"";
   f.etapa.value=i?.etapa||"Nuevo";f.tipo.value=i?.tipo||"";f.interes.value=i?.interes||"";verInteres();
   hist=i?.historial?[...i.historial]:[];
@@ -264,12 +271,13 @@ function pintarCots(){
   const p=items.find(x=>x.id===editId),mine=cots.filter(c=>c.prospecto_id===editId);
   $("#qlist").innerHTML=mine.length?mine.map(c=>`<div class="qrow" data-q="${esc(c.id)}"><span>${esc(fmt(c.fecha))} · ${c.tipo==="demo"?"Demo del cliente":"Cotización"}</span><b>${esc(money(c.total))}/mes</b></div>`).join(""):`<div class="sub">Sin cotizaciones todavía.</div>`;
   const url=(window.NV_CONFIG||{}).COTIZADOR_URL||"";
-  $("#newCot").hidden=!p||p.negocio!=="Nivo"||!url;
+  $("#newCot").hidden=!p||p.negocio==="Aven"||!url;
   if(p&&url)$("#newCot").href=url.replace(/\/$/,"")+"/admin?p="+encodeURIComponent(p.id);
 }
 $("#frm").onsubmit=async e=>{
   e.preventDefault();const f=$("#frm"),prev=items.find(x=>x.id===editId);
-  const d={negocio:prev?.negocio||neg,contacto:f.contacto.value.trim(),residencial:f.residencial.value.trim(),deptos:f.deptos.value===""?null:Number(f.deptos.value),telefono:f.telefono.value.trim(),correo:f.correo.value.trim(),tipo:f.tipo.value,interes:conInteres(f.etapa.value)?f.interes.value:(prev?.interes||""),etapa:f.etapa.value,paso:f.paso.value.trim(),fecha:f.fecha.value||null,notas:f.notas.value.trim(),historial:hist,actualizado:new Date().toISOString()};
+  const ngv=(f.querySelector("[name=negocio]:checked")||{}).value;if(!ngv){$("#frmErr").textContent="Elige si es cliente de Nivo, Aven o Ambos.";return}
+  const d={negocio:ngv,contacto:f.contacto.value.trim(),residencial:f.residencial.value.trim(),deptos:f.deptos.value===""?null:Number(f.deptos.value),telefono:f.telefono.value.trim(),correo:f.correo.value.trim(),tipo:f.tipo.value,interes:conInteres(f.etapa.value)?f.interes.value:(prev?.interes||""),etapa:f.etapa.value,paso:f.paso.value.trim(),fecha:f.fecha.value||null,notas:f.notas.value.trim(),historial:hist,actualizado:new Date().toISOString()};
   if(!d.residencial)return;
   const r=editId?await sb.from("nv_prospectos").update(d).eq("id",editId):await sb.from("nv_prospectos").insert(d);
   if(r.error){$("#frmErr").textContent="No se pudo guardar: "+r.error.message;return}
