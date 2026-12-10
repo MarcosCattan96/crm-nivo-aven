@@ -95,7 +95,7 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
 </section>
 
 <div class="wrap" id="vApp" hidden>
-  <div class="head"><nav class="topnav"><a href="https://pendientesnivo.vercel.app">Pendientes</a><a class="on">CRM de ventas</a><a id="openCot" hidden>Cotizador Nivo</a><a href="https://cotizador-nivo-n8b6.vercel.app/proveedores">Proveedores</a></nav><button class="link" id="logout">Salir</button></div>
+  <div class="head"><nav class="topnav"><a href="https://pendientesnivo.vercel.app">Pendientes</a><a class="on">CRM de ventas</a><a id="openCot" hidden>Cotizador Nivo</a><a id="openAv" hidden>Cotizador Aven</a><a href="https://cotizador-nivo-n8b6.vercel.app/proveedores">Proveedores</a></nav><button class="link" id="logout">Salir</button></div>
   <h1 style="margin:0 0 12px">Ventas Nivo y Aven</h1>
   <div class="tabs">
     <button class="tab tx on" data-n="Todos">Todos</button>
@@ -141,7 +141,7 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
   <div id="cotBox" hidden>
     <label>Cotizaciones</label>
     <div class="qlist" id="qlist"></div>
-    <a class="b sec" id="newCot" style="display:inline-block;text-decoration:none;margin-top:6px">+ Nueva cotización</a>
+    <a class="b sec" id="newCot" style="display:inline-block;text-decoration:none;margin-top:6px">+ Cotización Nivo</a> <a class="b sec" id="newAv" style="display:inline-block;text-decoration:none;margin-top:6px">+ Cotización Aven</a>
   </div>
   <div id="histBox" hidden>
     <label>Registrar contacto</label>
@@ -174,7 +174,7 @@ const ETAPAS=["Nuevo","Contactado","Cotización","Cerrado","Perdido"];
 const cerrado=e=>e==="Cerrado"||e==="Perdido";
 const conInteres=e=>e==="Contactado"||e==="Cotización";
 const sb=NV.cliente();
-let neg="Todos",filtro="todos",etapaF=null,items=[],cots=[],editId=null,hist=[],delArm=false;
+let avs=[],neg="Todos",filtro="todos",etapaF=null,items=[],cots=[],editId=null,hist=[],delArm=false;
 
 /* ---------- sesión ---------- */
 async function iniciar(){
@@ -212,6 +212,8 @@ async function cargar(){
       sb.from("nv_cotizaciones").select("id,prospecto_id,negocio,tipo,fecha,residencial,deptos,contacto,direccion,visitas,lineas,lista,descuento,total,iva,notas").order("fecha",{ascending:false})
     ]);
     if(p.error||c.error){$("#status").textContent="No se pudo cargar: "+(p.error||c.error).message;return}
+    const av=await sb.from("av_cotizaciones").select("id,prospecto_id,folio,fecha,honorarios,condominio,modalidad").order("fecha",{ascending:false});
+    avs=av.error?[]:av.data;
     items=p.data;cots=c.data.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
     $("#status").textContent="Al día · "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
     render();if($("#dlg").open)pintarCots();
@@ -268,11 +270,13 @@ function abrir(id){
 function verInteres(){$("#interesBox").hidden=!conInteres($("#frm").etapa.value)}
 function pintarHist(){$("#hist").innerHTML=hist.slice().reverse().map(h=>`<div><time>${esc(fmt(h.f))}</time>${esc(h.t)}</div>`).join("")}
 function pintarCots(){
-  const p=items.find(x=>x.id===editId),mine=cots.filter(c=>c.prospecto_id===editId);
-  $("#qlist").innerHTML=mine.length?mine.map(c=>`<div class="qrow" data-q="${esc(c.id)}"><span>${esc(fmt(c.fecha))} · ${c.tipo==="demo"?"Demo del cliente":"Cotización"}</span><b>${esc(money(c.total))}/mes</b></div>`).join(""):`<div class="sub">Sin cotizaciones todavía.</div>`;
+  const p=items.find(x=>x.id===editId),mine=cots.filter(c=>c.prospecto_id===editId),av=avs.filter(c=>c.prospecto_id===editId);
+  const base=((window.NV_CONFIG||{}).COTIZADOR_URL||"").replace(/\/$/,"");
+  $("#qlist").innerHTML=(mine.length||av.length)?mine.map(c=>`<div class="qrow" data-q="${esc(c.id)}"><span>${esc(fmt(c.fecha))} · Nivo · ${c.tipo==="demo"?"Demo del cliente":"Cotización"}</span><b>${esc(money(c.total))}/mes</b></div>`).join("")
+    +av.map(c=>`<a class="qrow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${esc(base)}/aven"><span>${esc(fmt(c.fecha))} · Aven · ${esc(c.folio)}</span><b>${esc(money(c.honorarios))} + IVA/mes</b></a>`).join(""):`<div class="sub">Sin cotizaciones todavía.</div>`;
   const url=(window.NV_CONFIG||{}).COTIZADOR_URL||"";
-  $("#newCot").hidden=!p||p.negocio==="Aven"||!url;
-  if(p&&url)$("#newCot").href=url.replace(/\/$/,"")+"/admin?p="+encodeURIComponent(p.id);
+  $("#newCot").hidden=!p||p.negocio==="Aven"||!url;$("#newAv").hidden=!p||p.negocio==="Nivo"||!url;
+  if(p&&url){$("#newCot").href=url.replace(/\/$/,"")+"/admin?p="+encodeURIComponent(p.id);$("#newAv").href=url.replace(/\/$/,"")+"/aven?p="+encodeURIComponent(p.id)}
 }
 $("#frm").onsubmit=async e=>{
   e.preventDefault();const f=$("#frm"),prev=items.find(x=>x.id===editId);
@@ -303,7 +307,7 @@ $("#qlist").onclick=e=>{const r=e.target.closest(".qrow");if(!r)return;const c=c
 $("#pClose").onclick=()=>$("#pdlg").close();
 $("#pPrint").onclick=()=>window.print();
 
-{const u=(window.NV_CONFIG||{}).COTIZADOR_URL;if(u&&!u.includes("TU-")){$("#openCot").href=u.replace(/\/$/,"")+"/admin";$("#openCot").hidden=false}}
+{const u=(window.NV_CONFIG||{}).COTIZADOR_URL;if(u&&!u.includes("TU-")){$("#openCot").href=u.replace(/\/$/,"")+"/admin";$("#openCot").hidden=false;$("#openAv").href=u.replace(/\/$/,"")+"/aven";$("#openAv").hidden=false}}
 iniciar();
 }
 </script>
