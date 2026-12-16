@@ -20,6 +20,8 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 .link{background:none;border:0;color:var(--mute);font:600 13px Montserrat,sans-serif;cursor:pointer;padding:8px;text-decoration:underline}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .tab.tx{font:700 16px Montserrat,sans-serif;color:var(--acc)}
+.cl{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#efe7fb;color:#5b2a9e;margin-right:4px}.cl.g{background:#eef0ee;color:#454b48;font-weight:600}
+.fuente{background:#f6f1fd;border-radius:10px;padding:8px 12px;font-size:13px;color:#4b2a7a;word-break:break-word}.fuente a{color:#5b2a9e}
 .neg{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.neg span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff}.neg .n{background:#0b3a47}.neg .a{background:#14452f}
 .negsel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.negsel label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font-weight:600}.negsel input{accent-color:var(--acc);width:18px!important;height:18px;margin:0;padding:0;box-shadow:none;border:0;min-height:0}.negsel label{flex-direction:row}.negsel label:has(input:checked){box-shadow:inset 0 0 0 2px var(--acc);background:var(--accs)}
 .tab{border:0;border-radius:14px;padding:10px;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1px var(--line);min-height:62px;display:grid;place-items:center;opacity:.5}
@@ -108,10 +110,12 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
     <button class="chip" data-f="vencidos">Vencidos</button>
     <button class="chip" data-f="hoy">Hoy</button>
     <button class="chip" data-f="semana">Esta semana</button>
+    <button class="chip" data-f="claude">✨ Encontrados por Claude</button>
     <input class="search" id="q" type="search" placeholder="Buscar residencial o contacto">
   </div>
   <p class="note" id="status">Cargando…</p>
   <div class="list" id="list"></div>
+  <p class="note" style="margin-top:18px"><label class="link" style="cursor:pointer;display:inline">Importar prospectos (CSV)<input type="file" id="imp" accept=".csv,text/csv" hidden></label> <span id="impMsg"></span></p>
   <button class="fab" id="add">+ Nuevo prospecto</button>
 </div>
 
@@ -137,6 +141,16 @@ label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
     <label>Siguiente paso<input name="paso" placeholder="Ej. Llamar, mandar cotización"></label>
     <label>Fecha<input name="fecha" type="date"></label>
   </div>
+  <div class="two">
+    <label>Tipo de prospecto<select name="clase"><option value="">—</option><option>Edificio</option><option>Conjunto residencial</option><option>Desarrollo nuevo</option><option>Administradora</option><option>Desarrolladora</option><option>Otro</option></select></label>
+    <label>Zona<input name="zona" list="zonas"></label>
+  </div>
+  <datalist id="zonas"><option>Polanco</option><option>Lomas de Chapultepec</option><option>Bosques de las Lomas</option><option>Lomas Country Club</option><option>Tecamachalco</option><option>Interlomas</option><option>Huixquilucan</option><option>Santa Fe</option><option>Cuajimalpa</option><option>Cuernavaca</option></datalist>
+  <div class="two">
+    <label>Dirección<input name="direccion"></label>
+    <label>Sitio web<input name="web"></label>
+  </div>
+  <div id="fuenteBox" class="fuente" hidden></div>
   <label>Notas<textarea name="notas"></textarea></label>
   <div id="cotBox" hidden>
     <label>Cotizaciones</label>
@@ -234,7 +248,8 @@ function render(){
   const q=$("#q").value.trim().toLowerCase(),h=hoy(),fs=finSemana();
   const v=mine.filter(i=>{
     if(etapaF&&i.etapa!==etapaF)return false;
-    if(q&&!((i.contacto||"")+" "+(i.residencial||"")).toLowerCase().includes(q))return false;
+    if(q&&!((i.contacto||"")+" "+(i.residencial||"")+" "+(i.zona||"")).toLowerCase().includes(q))return false;
+    if(filtro==="claude")return i.origen==="claude";
     if(filtro!=="todos"){if(cerrado(i.etapa)||!i.fecha)return false;
       if(filtro==="vencidos"&&!(i.fecha<h))return false;
       if(filtro==="hoy"&&i.fecha!==h)return false;
@@ -250,6 +265,7 @@ function render(){
     return `<div class="item" data-id="${esc(i.id)}">
       <div class="top"><div><div class="name">${esc(i.residencial)}${i.deptos?` <span class="sub">· ${esc(i.deptos)} deptos</span>`:""}<span class="neg">${i.negocio!=="Aven"?'<span class="n">Nivo</span>':""}${i.negocio!=="Nivo"?'<span class="a">Aven</span>':""}</span></div><div class="sub">${esc(i.contacto)}${i.tipo?` <span class="pill tipo">${esc(i.tipo)}</span>`:""}</div></div>
       <div style="display:grid;gap:4px;justify-items:end"><span class="pill p-${esc(i.etapa)}">${esc(i.etapa)}</span>${i.interes&&conInteres(i.etapa)?`<span class="pill i-${esc(i.interes)}">${esc(i.interes)}</span>`:""}</div></div>
+      ${i.origen==="claude"||i.clase||i.zona?`<div>${i.origen==="claude"?'<span class="cl">✨ Encontrado por Claude</span>':""}${i.clase?`<span class="cl g">${esc(i.clase)}</span>`:""}${i.zona?`<span class="cl g">${esc(i.zona)}</span>`:""}</div>`:""}
       ${uc?`<div><span class="pill ${uc.tipo==="demo"?"dem":"sent"}">${uc.tipo==="demo"?"Pidió cotización demo":"Cotización enviada"} · ${esc(fmt(uc.fecha))} · ${esc(money(uc.total))}/mes</span></div>`:""}
       ${(i.paso||i.fecha)?`<div class="next">${i.fecha?`<span class="due ${cls}">${esc(lbl)}</span>`:""}<span>${esc(i.paso)}</span></div>`:""}
       ${tel||i.correo?`<div class="sub">${tel?`${esc(i.telefono)} · <a class="wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:""}${tel&&i.correo?" · ":""}${i.correo?esc(i.correo):""}</div>`:""}
@@ -261,7 +277,10 @@ function abrir(id){
   const f=$("#frm"),i=items.find(x=>x.id===id);editId=id||null;delArm=false;$("#frmErr").textContent="";
   $("#ttl").textContent=i?"Editar prospecto":"Nuevo prospecto";
   const ng=i?.negocio||(neg==="Todos"?"":neg);f.querySelectorAll("[name=negocio]").forEach(r=>r.checked=r.value===ng);
-  for(const k of["contacto","residencial","deptos","telefono","correo","paso","fecha","notas"])f[k].value=i?.[k]??"";
+  for(const k of["contacto","residencial","deptos","telefono","correo","paso","fecha","notas","clase","zona","direccion","web"])f[k].value=i?.[k]??"";
+  const fu=(i?.fuente||"").split(/\s+/).filter(Boolean);
+  $("#fuenteBox").hidden=!(i&&(i.origen==="claude"||fu.length));
+  $("#fuenteBox").innerHTML=(i?.origen==="claude"?"<b>✨ Encontrado por Claude.</b> ":"")+(fu.length?"Dónde se encontró: "+fu.map(u=>/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,"").slice(0,60))}</a>`:esc(u)).join(" · "):"");
   f.etapa.value=i?.etapa||"Nuevo";f.tipo.value=i?.tipo||"";f.interes.value=i?.interes||"";verInteres();
   hist=i?.historial?[...i.historial]:[];
   $("#histBox").hidden=!i;$("#cotBox").hidden=!i;$("#del").hidden=!i;$("#del").textContent="Eliminar";$("#regTxt").value="";
@@ -281,7 +300,7 @@ function pintarCots(){
 $("#frm").onsubmit=async e=>{
   e.preventDefault();const f=$("#frm"),prev=items.find(x=>x.id===editId);
   const ngv=(f.querySelector("[name=negocio]:checked")||{}).value;if(!ngv){$("#frmErr").textContent="Elige si es cliente de Nivo, Aven o Ambos.";return}
-  const d={negocio:ngv,contacto:f.contacto.value.trim(),residencial:f.residencial.value.trim(),deptos:f.deptos.value===""?null:Number(f.deptos.value),telefono:f.telefono.value.trim(),correo:f.correo.value.trim(),tipo:f.tipo.value,interes:conInteres(f.etapa.value)?f.interes.value:(prev?.interes||""),etapa:f.etapa.value,paso:f.paso.value.trim(),fecha:f.fecha.value||null,notas:f.notas.value.trim(),historial:hist,actualizado:new Date().toISOString()};
+  const d={clase:f.clase.value,zona:f.zona.value.trim(),direccion:f.direccion.value.trim(),web:f.web.value.trim(),negocio:ngv,contacto:f.contacto.value.trim(),residencial:f.residencial.value.trim(),deptos:f.deptos.value===""?null:Number(f.deptos.value),telefono:f.telefono.value.trim(),correo:f.correo.value.trim(),tipo:f.tipo.value,interes:conInteres(f.etapa.value)?f.interes.value:(prev?.interes||""),etapa:f.etapa.value,paso:f.paso.value.trim(),fecha:f.fecha.value||null,notas:f.notas.value.trim(),historial:hist,actualizado:new Date().toISOString()};
   if(!d.residencial)return;
   const r=editId?await sb.from("nv_prospectos").update(d).eq("id",editId):await sb.from("nv_prospectos").insert(d);
   if(r.error){$("#frmErr").textContent="No se pudo guardar: "+r.error.message;return}
@@ -298,6 +317,16 @@ $$(".chip[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
 $("#stages").onclick=e=>{const b=e.target.closest(".st");if(!b)return;etapaF=etapaF===b.dataset.e?null:b.dataset.e;render()};
 $("#list").onclick=e=>{const it=e.target.closest(".item");if(!it||e.target.closest("a"))return;abrir(it.dataset.id)};
 $("#q").oninput=render;
+function parseCSV(t){const rows=[];let row=[],c="",q=false;t=t.replace(/^\ufeff/,"");for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){row.push(c);c=""}else if(ch==="\n"){row.push(c);rows.push(row);row=[];c=""}else if(ch!=="\r")c+=ch}if(c||row.length){row.push(c);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+$("#imp").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
+  const rows=parseCSV(await file.text());if(rows.length<2){$("#impMsg").textContent="El archivo no tiene filas.";return}
+  const H=rows[0].map(h=>h.trim().toLowerCase()),g=(r,k)=>(r[H.indexOf(k)]||"").trim();
+  const ya=new Set(items.map(i=>(i.residencial||"").trim().toLowerCase()));let rep=0;const nuevos=[];
+  for(const r of rows.slice(1)){const res=g(r,"residencial");if(!res)continue;if(ya.has(res.toLowerCase())){rep++;continue}ya.add(res.toLowerCase());
+    const ng=g(r,"negocio");nuevos.push({negocio:["Nivo","Aven","Ambos"].includes(ng)?ng:"Ambos",residencial:res,deptos:parseInt(g(r,"deptos"))||null,contacto:g(r,"contacto"),telefono:g(r,"telefono"),correo:g(r,"correo"),
+      clase:g(r,"clase"),zona:g(r,"zona"),direccion:g(r,"direccion"),web:g(r,"web"),notas:g(r,"notas"),fuente:g(r,"fuente"),origen:g(r,"origen")==="claude"?"claude":"crm",etapa:"Nuevo"})}
+  let ok=0;for(let k=0;k<nuevos.length;k+=50){$("#impMsg").textContent=`Importando… ${k} de ${nuevos.length}`;const r=await sb.from("nv_prospectos").insert(nuevos.slice(k,k+50));if(r.error){$("#impMsg").textContent="Error: "+r.error.message;break}ok+=Math.min(50,nuevos.length-k)}
+  $("#impMsg").textContent=`Importados ${ok} prospectos.`+(rep?` ${rep} ya estaban y no se repitieron.`:"");cargar()};
 $("#add").onclick=()=>abrir(null);
 $("#cancel").onclick=()=>$("#dlg").close();
 $("#frm").etapa.onchange=verInteres;
